@@ -30,7 +30,7 @@ export interface LLMResponse {
 
 // Use a local Vite proxy path to avoid CORS — the dev server forwards to api.anthropic.com
 const API_URL = '/api/anthropic/v1/messages';
-const MODEL = 'claude-3-5-haiku-20241022';
+const MODEL = 'claude-haiku-4-5-20251001';
 
 // ─── Main call ────────────────────────────────────────────────────────────────
 
