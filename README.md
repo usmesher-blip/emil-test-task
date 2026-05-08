@@ -6,10 +6,22 @@ AI-powered BPMN-like Workflow Editor — EMIL Group coding challenge submission.
 
 ```bash
 npm install
-npm run dev        # dev server at http://localhost:5173
+npm run dev        # dev server → http://localhost:5173
 npm run build      # production build → dist/
-npm run preview    # preview the production build
+npm run preview    # preview production build
 ```
+
+## Part 2 Setup — AI Chat (Anthropic API key required)
+
+```bash
+cp .env.example .env.local
+# Edit .env.local and paste your Anthropic API key:
+# VITE_ANTHROPIC_API_KEY=sk-ant-...
+```
+
+> **No key in `.env.local`?** No problem — click **✦ AI Chat** in the toolbar and paste your key directly into the in-app prompt. The key is saved to `localStorage` so you only need to do this once.
+
+---
 
 ## Part 1 — Mini BPMN Workflow Editor (`<workflow-editor>`)
 
@@ -31,64 +43,97 @@ A fully functional, embeddable **Web Component** built with React 18 + TypeScrip
 | **Zoom canvas** | Scroll wheel (zooms toward cursor) |
 | **Export JSON** | Downloads `workflow.json` |
 | **Import JSON** | Load a previously exported workflow file |
-| **Clear** | Remove all nodes and connections |
 
-### Web Component usage
+---
 
-```html
-<script type="module" src="/dist/assets/index-*.js"></script>
-<workflow-editor style="display:block; width:100%; height:100vh;"></workflow-editor>
+## Part 2 — AI Chatbot Integration
+
+A Claude-powered chat panel embedded at the bottom of the editor.
+
+### Features
+
+| Feature | Details |
+|---|---|
+| **Natural language commands** | Describe what you want — Claude builds it |
+| **Automatic node creation** | Adds correctly-typed nodes with labels + variables |
+| **Automatic connections** | Chains new nodes into a logical sequence |
+| **Insurance domain knowledge** | Understands claims, policies, premiums, denials |
+| **Real-time feedback** | Shows "N changes applied to canvas" after each command |
+| **Error handling** | Clear error messages for API failures or malformed responses |
+| **API key management** | Set via `.env.local` or enter in-app (persisted to `localStorage`) |
+
+### Example commands
+
+```
+"Add steps for processing a water damage claim"
+"Insert a Verify Coverage task right after the Start node"
+"What tasks are needed for a denied claim due to policy expiration?"
+"Add a full car accident claim flow with all required steps"
+"Create an account creation workflow with email confirmation"
 ```
 
-The component uses Shadow DOM — all styles are self-contained.
+### How it works
 
-### Architecture
+1. **User types** a natural language command in the chat panel
+2. **Claude receives** the request + the full current workflow JSON + insurance context
+3. **Claude responds** with a structured JSON object containing `actions` (add_node, add_connection)
+4. **The editor applies** actions directly to the Zustand store — nodes and arrows appear instantly
+5. **Feedback** shows how many changes were applied
 
-```
-src/
-├── types/index.ts           # WorkflowNode, WorkflowConnection, NodeType, etc.
-├── store/workflowStore.ts   # Zustand store — all state + actions
-├── utils/
-│   ├── nodeConfig.ts        # Per-type colors, sizes, labels, icons
-│   └── geometry.ts          # Port positions + Bezier path helpers
-├── components/
-│   ├── Canvas.tsx           # SVG canvas: pan/zoom/drag/connect interactions
-│   ├── NodeShape.tsx        # SVG node renderer (circle + rect variants)
-│   ├── ConnectionLine.tsx   # Bezier arrow with hit-area for click-to-delete
-│   ├── Toolbar.tsx          # Left sidebar — add-node buttons
-│   └── PropertiesPanel.tsx  # Right sidebar — label, task name, variables
-├── WorkflowEditor.tsx       # Root layout + import/export/clear toolbar
-├── web-component.tsx        # CustomElement wrapping React in Shadow DOM
-└── main.ts                  # Registers <workflow-editor>
-```
-
-### JSON schema
+### LLM response format
 
 ```jsonc
 {
-  "nodes": [
+  "message": "Added 3 tasks for water damage claim processing",
+  "actions": [
     {
-      "id": "node-1",
-      "type": "start",           // BasicNodeType | CustomNodeType
-      "x": 120, "y": 80,
-      "width": 60, "height": 60,
-      "label": "Start",
-      "taskName": "...",         // custom nodes only
-      "variables": [             // custom nodes only
-        { "key": "claimType", "value": "waterDamage" }
-      ]
+      "type": "add_node",
+      "tempId": "n0",
+      "nodeType": "verify-coverage",
+      "label": "Verify Coverage",
+      "taskName": "Verify Water Damage Policy Coverage",
+      "variables": [{"key": "claimType", "value": "waterDamage"}],
+      "x": 500, "y": 200
+    },
+    {
+      "type": "add_connection",
+      "sourceRef": "node-1",   // existing node id
+      "targetRef": "n0"        // tempId of newly added node
     }
-  ],
-  "connections": [
-    { "id": "conn-1", "sourceId": "node-1", "targetId": "node-2" }
   ]
 }
+```
+
+---
+
+## Architecture
+
+```
+src/
+├── types/index.ts              # WorkflowNode, WorkflowConnection, NodeType
+├── store/workflowStore.ts      # Zustand store — all state + actions
+├── services/
+│   └── llm.ts                  # Claude API client + system prompt builder
+├── utils/
+│   ├── nodeConfig.ts           # Per-type colors, sizes, labels, icons
+│   └── geometry.ts             # Port positions + Bezier path helpers
+├── components/
+│   ├── Canvas.tsx              # SVG canvas: pan/zoom/drag/connect
+│   ├── NodeShape.tsx           # SVG node renderer (circle + rect)
+│   ├── ConnectionLine.tsx      # Bezier arrow with click-to-delete
+│   ├── Toolbar.tsx             # Left sidebar — add-node buttons
+│   ├── PropertiesPanel.tsx     # Right sidebar — label, task name, variables
+│   └── ChatPanel.tsx           # Bottom chat panel — AI assistant
+├── WorkflowEditor.tsx          # Root layout + toolbar + chat toggle
+├── web-component.tsx           # CustomElement wrapping React in Shadow DOM
+└── main.ts                     # Registers <workflow-editor>
 ```
 
 ## Tech stack
 
 - **React 18** + **TypeScript**
-- **Vite 5** — bundler/dev server
+- **Vite 5** — bundler / dev server
 - **Zustand 4** — lightweight state management
+- **Claude API** (`claude-3-5-haiku-20241022`) — natural language workflow modification
 - **Pure SVG** canvas — no BPMN library used
 - **Web Components** Custom Elements API with Shadow DOM

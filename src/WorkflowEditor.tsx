@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import Canvas from './components/Canvas';
 import Toolbar from './components/Toolbar';
 import PropertiesPanel from './components/PropertiesPanel';
+import ChatPanel from './components/ChatPanel';
 import { useWorkflowStore } from './store/workflowStore';
 import { WorkflowData } from './types';
 
@@ -9,6 +10,7 @@ const WorkflowEditor: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { exportWorkflow, importWorkflow, clearWorkflow } = useWorkflowStore();
   const [importError, setImportError] = useState<string | null>(null);
+  const [chatOpen, setChatOpen] = useState(false);
 
   const handleExport = () => {
     const data = exportWorkflow();
@@ -63,7 +65,7 @@ const WorkflowEditor: React.FC = () => {
         overflow: 'hidden',
       }}
     >
-      {/* Top bar */}
+      {/* ── Top bar ─────────────────────────────────────────────────────────── */}
       <header
         style={{
           height: 48,
@@ -103,6 +105,15 @@ const WorkflowEditor: React.FC = () => {
           style={{ display: 'none' }}
           onChange={handleImport}
         />
+
+        {/* AI Chat toggle */}
+        <TopButton
+          onClick={() => setChatOpen((v) => !v)}
+          active={chatOpen}
+        >
+          {chatOpen ? '✦ Hide AI Chat' : '✦ AI Chat'}
+        </TopButton>
+
         <TopButton onClick={() => fileInputRef.current?.click()}>Import JSON</TopButton>
         <TopButton onClick={handleExport}>Export JSON</TopButton>
         <TopButton onClick={handleClear} danger>
@@ -110,36 +121,52 @@ const WorkflowEditor: React.FC = () => {
         </TopButton>
       </header>
 
-      {/* Main layout */}
+      {/* ── Main layout ──────────────────────────────────────────────────────── */}
       <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
         <Toolbar />
-        <main style={{ flex: 1, overflow: 'hidden' }}>
-          <Canvas />
+
+        {/* Canvas + optional chat panel stacked vertically */}
+        <main style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ flex: 1, overflow: 'hidden' }}>
+            <Canvas />
+          </div>
+          {chatOpen && <ChatPanel />}
         </main>
+
         <PropertiesPanel />
       </div>
     </div>
   );
 };
 
+// ─── TopButton ────────────────────────────────────────────────────────────────
+
 const TopButton: React.FC<{
   onClick: () => void;
   danger?: boolean;
+  active?: boolean;
   children: React.ReactNode;
-}> = ({ onClick, danger, children }) => {
+}> = ({ onClick, danger, active, children }) => {
   const [hov, setHov] = useState(false);
-  const base = danger ? '#450a0a' : '#1f2937';
-  const hovered = danger ? '#7f1d1d' : '#374151';
-  const borderBase = danger ? '#7f1d1d' : '#374151';
-  const color = danger ? '#fca5a5' : '#d1d5db';
+
+  let bg = '#1f2937';
+  let border = '#374151';
+  let color = '#d1d5db';
+
+  if (danger) { bg = '#450a0a'; border = '#7f1d1d'; color = '#fca5a5'; }
+  if (active) { bg = '#1e3a5f'; border = '#3b82f6'; color = '#93c5fd'; }
+  if (hov && danger) bg = '#7f1d1d';
+  if (hov && !danger && !active) bg = '#374151';
+  if (hov && active) bg = '#1d4ed8';
+
   return (
     <button
       onClick={onClick}
       onMouseEnter={() => setHov(true)}
       onMouseLeave={() => setHov(false)}
       style={{
-        background: hov ? hovered : base,
-        border: `1px solid ${borderBase}`,
+        background: bg,
+        border: `1px solid ${border}`,
         borderRadius: 6,
         color,
         padding: '5px 12px',
