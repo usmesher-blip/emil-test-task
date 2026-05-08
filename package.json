@@ -1,14 +1,24 @@
 {
   "name": "emil-test-task",
   "version": "1.0.0",
-  "description": "",
-  "main": "dist/index.js",
+  "description": "BPMN Workflow Editor Web Component",
+  "type": "module",
   "scripts": {
-    "build": "tsc"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
   },
-  "dependencies": {},
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^4.5.4"
+  },
   "devDependencies": {
-    "typescript": "^5.5.3"
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "typescript": "^5.5.3",
+    "vite": "^5.3.4"
   },
   "private": true
 }

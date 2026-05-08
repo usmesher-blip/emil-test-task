@@ -1,1 +1,2 @@
-console.log('Happy developing ✨')
+// Entry point is src/main.ts — see index.html
+export {};
