@@ -78,6 +78,7 @@ const NodeShape: React.FC<Props> = ({
 
     return (
       <g
+        data-node-id={node.id}
         onMouseDown={handleMouseDown}
         onMouseEnter={() => onHoverChange(node.id)}
         onMouseLeave={() => onHoverChange(null)}
@@ -136,6 +137,7 @@ const NodeShape: React.FC<Props> = ({
 
   return (
     <g
+      data-node-id={node.id}
       onMouseDown={handleMouseDown}
       onMouseEnter={() => onHoverChange(node.id)}
       onMouseLeave={() => onHoverChange(null)}

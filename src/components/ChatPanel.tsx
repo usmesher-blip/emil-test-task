@@ -152,6 +152,7 @@ const ChatPanel: React.FC = () => {
 
   return (
     <div
+      data-testid="chat-panel"
       style={{
         display: 'flex',
         flexDirection: 'column',
