@@ -72,7 +72,7 @@ function applyActions(actions: LLMAction[]): number {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 const ChatPanel: React.FC = () => {
-  const envKey = (import.meta as { env?: Record<string, string> }).env?.VITE_ANTHROPIC_API_KEY ?? '';
+  const envKey = (import.meta.env.VITE_ANTHROPIC_API_KEY as string | undefined) ?? '';
   const [apiKey, setApiKey] = useState<string>(
     () => localStorage.getItem(API_KEY_STORAGE) ?? envKey,
   );
