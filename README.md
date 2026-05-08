@@ -134,6 +134,6 @@ src/
 - **React 18** + **TypeScript**
 - **Vite 5** — bundler / dev server
 - **Zustand 4** — lightweight state management
-- **Claude API** (`claude-3-5-haiku-20241022`) — natural language workflow modification
+- **Claude API**  — natural language workflow modification
 - **Pure SVG** canvas — no BPMN library used
 - **Web Components** Custom Elements API with Shadow DOM
