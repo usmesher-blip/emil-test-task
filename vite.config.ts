@@ -8,13 +8,19 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      // Browser calls /api/anthropic/... → Vite forwards to api.anthropic.com
-      // This avoids CORS entirely — the request leaves from the Node.js server, not the browser.
       '/api/anthropic': {
         target: 'https://api.anthropic.com',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api\/anthropic/, ''),
         secure: true,
+        configure: (proxy) => {
+          // Strip browser-identifying headers so Anthropic treats this as a
+          // server-to-server request (no CORS check, no browser-access header needed).
+          proxy.on('proxyReq', (proxyReq) => {
+            proxyReq.removeHeader('origin');
+            proxyReq.removeHeader('referer');
+          });
+        },
       },
     },
   },
