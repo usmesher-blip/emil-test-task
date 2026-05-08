@@ -28,7 +28,8 @@ export interface LLMResponse {
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const API_URL = 'https://api.anthropic.com/v1/messages';
+// Use a local Vite proxy path to avoid CORS — the dev server forwards to api.anthropic.com
+const API_URL = '/api/anthropic/v1/messages';
 const MODEL = 'claude-3-5-haiku-20241022';
 
 // ─── Main call ────────────────────────────────────────────────────────────────
@@ -46,7 +47,6 @@ export async function callLLM(
       'Content-Type': 'application/json',
       'x-api-key': apiKey,
       'anthropic-version': '2023-06-01',
-      'anthropic-dangerous-allow-browser': 'true',
     },
     body: JSON.stringify({
       model: MODEL,
